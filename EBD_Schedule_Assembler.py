@@ -5,6 +5,7 @@ from calendar import monthrange
 import csv, os
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
+from PIL import Image, ImageTk
 
 class CSV:
 
@@ -179,6 +180,9 @@ class EBD_Assembler_interface:
     def __init__(self):
         self.__professors_list = []
         self.__save_path = ''
+        self.__img_add = None
+        self.__img_delete = None
+        self.__img_dir = None
         self.__create_main_screen()
 
     def __create_main_screen(self):
@@ -206,6 +210,7 @@ class EBD_Assembler_interface:
         style.configure('TFrame', background='#2e2e2e')
 
         style.configure('GrowButton.TButton', padding=(0,3))
+        style.configure('border.TFrame', borderwidth=2, relief='ridge')
 
     def __fill_entry_path(self, entry_path):
         chosen_path = filedialog.askdirectory(title='Which directory do you want to save the csv?')
@@ -217,12 +222,20 @@ class EBD_Assembler_interface:
         container = ttk.Frame(root, width=80)
         container.grid(row=1, padx=20, pady=10)
 
+        path_label = ttk.Label(container, text="Path to save CSV:")
+        path_label.pack(pady=0, padx=10, anchor='w')    
+
         path_picker = ttk.Entry(container, width=50)
-        path_picker.pack(pady=5, padx=10, ipady=5, side='left')
+        path_picker.pack(pady=0, padx=10, ipady=5, side='left')
 
         fill_entry_path = lambda: self.__fill_entry_path(path_picker)
 
-        button = ttk.Button(container, width=4, style='GrowButton.TButton', command=fill_entry_path)
+        # Atribuição de imagem: "https://www.flaticon.com/br/icones-gratis/diretorio" 
+        # Diretório ícones criados por IYIKON - Flaticon
+        image = Image.open("diretorio-de-arquivos.png").resize((25,20))
+        self.__img_dir = ImageTk.PhotoImage(image)
+
+        button = ttk.Button(container, width=4, image=self.__img_dir, style='GrowButton.TButton', command=fill_entry_path)
         button.pack(padx=0, side='left') 
 
     def __add_professor(self, professor, label_professor):
@@ -251,21 +264,34 @@ class EBD_Assembler_interface:
         container = ttk.Frame(root)
         container.grid(row=2, padx=20, pady=5, sticky='w')
 
+        professor_label = ttk.Label(container, text="Professor name:")
+        professor_label.pack(pady=0, padx=10, anchor='w')
+
         professor_name_entry = ttk.Entry(container, width=30)
-        professor_name_entry.pack(pady=5, padx=10, ipady=2, side='left')
+        professor_name_entry.pack(pady=0, padx=10, ipady=2, side='left')
 
         add_professor_function = lambda: self.__add_professor(professor_name_entry.get().strip(), professor_name)
 
-        add_professor = ttk.Button(container, width=2, command=add_professor_function)
+        # Atribuição de imagem: "https://www.flaticon.com/br/icones-gratis/adicionar" 
+        # Adicionar ícones criados por Karacis - Flaticon
+        image = Image.open("adicionar-botao.png").resize((20,20))
+        self.__img_add = ImageTk.PhotoImage(image)
+
+        add_professor = ttk.Button(container, width=2, image=self.__img_add, command=add_professor_function)
         add_professor.pack(padx=0, side='left') 
 
         delete_professor_function = lambda: self.__delete_professor(professor_name_entry.get().strip(), professor_name)
 
-        delete_professor = ttk.Button(container, width=2, command=delete_professor_function)
+        # Atribuição de imagem: "https://www.flaticon.com/br/icones-gratis/excluir" 
+        # Excluir ícones criados por Stasy - Flaticon
+        image = Image.open("excluir.png").resize((20,20))
+        self.__img_delete = ImageTk.PhotoImage(image)        
+
+        delete_professor = ttk.Button(container, width=2, image=self.__img_delete, command=delete_professor_function)
         delete_professor.pack(padx=5, side='left') 
 
-        container_professors = ttk.Frame(root, width=200)
-        container_professors.grid(row=3, padx=20, sticky='w')
+        container_professors = ttk.Frame(root, width=200, style="border.TFrame")
+        container_professors.grid(row=3, padx=30, pady=5, sticky='w')
 
         professor_name = ttk.Label(container_professors, text="Professors:")
         professor_name.pack(pady=10, padx=10)
@@ -289,7 +315,7 @@ class EBD_Assembler_interface:
     def __action_button(self, root):
         assemble_schedule = lambda: self.__assemble_schedule(self.__professors_list, self.__save_path)
 
-        button = ttk.Button(root, command=assemble_schedule)
+        button = ttk.Button(root, text='Assemble', command=assemble_schedule)
         button.grid(row=4)
 
 def main():
