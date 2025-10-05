@@ -92,9 +92,8 @@ class WEB:
                     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.12; rv:55.0) Gecko/20100101 Firefox/55.0',
                 }
 
-    def __init__(self):
-        self.__url = 'https://www.estudantesdabiblia.com.br/cpad-sumario-jovens-2025-4t.htm'
-        pass    
+    def __init__(self, website):
+        self.__url = website
 
     @property
     def url(self):
@@ -161,12 +160,13 @@ class Data:
 
 class EBD_Schedule_Assemble:
 
-    def __init__(self, professors, save_path):
+    def __init__(self, professors, save_path, website):
         self.__professors = professors
         self.__save_path = save_path
+        self.__website = website
 
     def assemble_EBD_schedule(self):
-        web = WEB()
+        web = WEB(self.__website)
         lessons = web.return_lessons()
 
         date = Data()        
@@ -183,6 +183,7 @@ class EBD_Assembler_interface:
         self.__img_add = None
         self.__img_delete = None
         self.__img_dir = None
+        self.__website = ''
         self.__create_main_screen()
 
     def __create_main_screen(self):
@@ -190,11 +191,12 @@ class EBD_Assembler_interface:
         root.title("Gerador de escalas")
         root.geometry("400x150")
         root.configure(bg="#2e2e2e")  # Cor de fundo escura
-        root.minsize(width=400, height=250)
+        root.minsize(width=400, height=300)
         root.resizable(width=False, height=True)
 
         self.__style_screen()
         self.__path_picker(root)
+        self.__website_picker(root)
         self.__professors_list_creation(root)
         self.__action_button(root)
 
@@ -212,6 +214,24 @@ class EBD_Assembler_interface:
         style.configure('GrowButton.TButton', padding=(0,3))
         style.configure('border.TFrame', borderwidth=2, relief='ridge')
 
+    def __website_picker(self, root):
+        container = ttk.Frame(root, width=80)
+        container.grid(row=1, padx=20, pady=5, sticky='w')
+
+        website_label = ttk.Label(container, text="Website to scrap:")
+        website_label.pack(pady=0, padx=10, anchor='w')
+
+        website_picker = ttk.Entry(container, width=50)
+        website_picker.pack(pady=0, padx=10, ipady=5, side='left')
+
+        def save_website_on_var(event):
+            if (not self.__website) or (self.__website != website_picker.get().strip()):
+                self.__website = website_picker.get().strip()
+
+        website_picker.bind('<FocusOut>', save_website_on_var)
+
+
+
     def __fill_entry_path(self, entry_path):
         chosen_path = filedialog.askdirectory(title='Which directory do you want to save the csv?')
         entry_path.delete(0, tk.END)
@@ -220,7 +240,7 @@ class EBD_Assembler_interface:
 
     def __path_picker(self, root):
         container = ttk.Frame(root, width=80)
-        container.grid(row=1, padx=20, pady=10)
+        container.grid(row=2, padx=20, pady=10)
 
         path_label = ttk.Label(container, text="Path to save CSV:")
         path_label.pack(pady=0, padx=10, anchor='w')    
@@ -262,7 +282,7 @@ class EBD_Assembler_interface:
 
     def __professors_list_creation(self, root):
         container = ttk.Frame(root)
-        container.grid(row=2, padx=20, pady=5, sticky='w')
+        container.grid(row=3, padx=20, pady=5, sticky='w')
 
         professor_label = ttk.Label(container, text="Professor name:")
         professor_label.pack(pady=0, padx=10, anchor='w')
@@ -291,32 +311,37 @@ class EBD_Assembler_interface:
         delete_professor.pack(padx=5, side='left') 
 
         container_professors = ttk.Frame(root, width=200, style="border.TFrame")
-        container_professors.grid(row=3, padx=30, pady=5, sticky='w')
+        container_professors.grid(row=4, padx=30, pady=5, sticky='w')
 
         professor_name = ttk.Label(container_professors, text="Professors:")
         professor_name.pack(pady=10, padx=10)
 
-    def __assemble_schedule(self, professors, save_path):
+    def __assemble_schedule(self, professors, save_path, website):
+        print(self.__website)
+        if not website:
+            messagebox.showwarning('Warning',"You haven't inserted an website to scrap!")
+            return
+        
         if len(professors) == 0:
-            messagebox.showerror('You must have at least 1 professor to continue')
+            messagebox.showerror('Erro', 'You must have at least 1 professor to continue')
             return
 
         if not save_path:
-            messagebox.showwarning("You haven't selected a path to save!")
+            messagebox.showwarning('Warning',"You haven't selected a path to save!")
             return            
         
         if not os.path.exists(save_path):
-            messagebox.showwarning("The selected path doesn't exists!")
+            messagebox.showwarning('Warning',"The selected path doesn't exists!")
             return            
 
-        assembler = EBD_Schedule_Assemble(professors, save_path)
+        assembler = EBD_Schedule_Assemble(professors, save_path, website)
         assembler.assemble_EBD_schedule()
 
-    def __action_button(self, root):
-        assemble_schedule = lambda: self.__assemble_schedule(self.__professors_list, self.__save_path)
+    def __action_button(self, root):        
+        assemble_schedule = lambda: self.__assemble_schedule(self.__professors_list, self.__save_path, self.__website)
 
         button = ttk.Button(root, text='Assemble', command=assemble_schedule)
-        button.grid(row=4)
+        button.grid(row=5)
 
 def main():
     EBD_Assembler = EBD_Assembler_interface()
